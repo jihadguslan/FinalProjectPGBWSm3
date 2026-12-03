@@ -38,4 +38,6 @@ export class AudioManager {
             this.bgm.currentTime = 0;
         }
     }
+
+    
 }

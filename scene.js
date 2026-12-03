@@ -1,6 +1,7 @@
 export class Scene {
-    constructor(manager) {
+    constructor(manager, audioManager) {
         this.manager = manager;
+        this.audioManager = audioManager;
     }
     enter() {}
     exit() {}

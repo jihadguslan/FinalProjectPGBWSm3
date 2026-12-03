@@ -1,14 +1,15 @@
 import { Scene } from "./scene.js";
 
 export class MainMenuScene extends Scene {
-    constructor(manager) {
-        super(manager);
+    constructor(manager, audioManager) {
+        super(manager, audioManager);
         this.startBtn = { x: 490, y: 470, width: 300, height: 68 };
         this.isHovered = false;
     }
 
     enter() {
         this.isHovered = false;
+        this.audioManager.playBGM("Aset/Audio/Menu BGM.mp3", true);
     }
 
     isInside(mx, my, rect) {

@@ -3,8 +3,8 @@ import { ConveyorPath } from "./conveyor.js";
 import { Package, Player, BufferTable, CargoTruck } from "./entity.js";
 
 export class GameplayScene extends Scene {
-    constructor(manager) {
-        super(manager);
+    constructor(manager, audioManager) {
+        super(manager, audioManager);
         this.conveyor = new ConveyorPath();
         this.player = null;
         this.bufferTable = null;
@@ -44,6 +44,8 @@ export class GameplayScene extends Scene {
     }
 
     enter() {
+        this.audioManager.playBGM("Aset/Audio/Gameplay BGM.mp3", true);
+        this.audioManager.playSFX("Start", 0.5);
         const lvl = this.manager.currentLevel;
         const upg = this.manager.upgrades;
 
@@ -95,6 +97,8 @@ export class GameplayScene extends Scene {
         this.packages.push(
             new Package(spawn.x, spawn.y, chosenTruck.destination, cfg.label, chosenTruck.color, cfg.img)
         );
+
+        this.audioManager.playSFX("Plop", 0.5);
     }
 
     addFloatingText(text, x, y, color) {
@@ -138,9 +142,10 @@ export class GameplayScene extends Scene {
                 clearedCount++;
             }
         }
-
+        
         if (clearedCount > 0) {
             this.addFloatingText(`PWLUSHH! -${clearedCount} PAKET SISA`, 295, 340, "#0284c7");
+            
         }
     }
     buyUpgrade(type) {
@@ -170,6 +175,7 @@ export class GameplayScene extends Scene {
                 upg.truckDelivery++;
             }
         }
+        this.audioManager.playSFX("PowerUp", 0.5);
     }
 
     handleAction() {
@@ -188,7 +194,7 @@ export class GameplayScene extends Scene {
 
             for (const truck of this.trucks) {
                 if (this.player.distanceTo(truck) < 155) {
-                    const result = truck.tryLoadPackage(pkg);
+                    const result = truck.tryLoadPackage(pkg, this.audioManager);
                     if (result.success) {
                         this.player.carriedPackage = null;
                         const idx = this.packages.indexOf(pkg);
@@ -196,17 +202,21 @@ export class GameplayScene extends Scene {
 
                         this.manager.coins += 10;
                         this.addFloatingText(`${result.reason} (+10💰)`, truck.centerX, truck.y - 10, "#16a34a");
+                        this.audioManager.playSFX("Coin", 0.5);
 
                         // Jika target wilayah truk ini baru saja terpenuhi -> lenyapkan semua sisa paketnya!
                         if (truck.isCompleted) {
                             this.clearCompletedDestinationPackages(truck.destination);
+                            
                         }
 
                         if (this.trucks.every((t) => t.isCompleted)) {
                             this.gameState = "LEVEL_CLEAR";
+                            this.audioManager.playSFX("PopUpUpgrade", 0.5);
                         }
                     } else {
                         this.addFloatingText(result.reason, this.player.centerX, this.player.y - 25, "#dc2626");
+                        this.audioManager.playSFX("Salah", 0.5);
                     }
                     return;
                 }
@@ -218,11 +228,13 @@ export class GameplayScene extends Scene {
                     this.addFloatingText("DISIMPAN", this.bufferTable.centerX, this.bufferTable.y - 10, "#0284c7");
                 } else {
                     this.addFloatingText("MEJA PENUH!", this.bufferTable.centerX, this.bufferTable.y - 10, "#dc2626");
+                    this.audioManager.playSFX("Salah", 0.5);
                 }
                 return;
             }
 
             this.addFloatingText("ANTAR KE TRUK / MEJA!", this.player.centerX, this.player.y - 25, "#475569");
+            this.audioManager.playSFX("Salah", 0.5);
             return;
         }
 
@@ -252,6 +264,7 @@ export class GameplayScene extends Scene {
             nearestPkg.state = "CARRIED";
             nearestPkg.scale = 1.1;
             this.player.carriedPackage = nearestPkg;
+            this.audioManager.playSFX("PickPacket", 0.5);
         }
     }
 
@@ -302,7 +315,7 @@ export class GameplayScene extends Scene {
         ];
 
         this.player.update(this.keys, 1280, 720, obstacles);
-        this.trucks.forEach((t) => t.update());
+        this.trucks.forEach((t) => t.update(this.audioManager));
 
 
         const now = performance.now();

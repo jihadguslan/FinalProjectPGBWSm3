@@ -1,8 +1,8 @@
 import { Scene } from "./scene.js";
 
 export class GameOverScene extends Scene {
-    constructor(manager) {
-        super(manager);
+    constructor(manager, audioManager) {
+        super(manager, audioManager);
         this.retryBtn = { x: 370, y: 440, width: 250, height: 62 };
         this.menuBtn = { x: 660, y: 440, width: 250, height: 62 };
         this.hoverRetry = false;
@@ -12,6 +12,7 @@ export class GameOverScene extends Scene {
     enter() {
         this.hoverRetry = false;
         this.hoverMenu = false;
+        this.audioManager.stopBGM();
     }
 
     isInside(mx, my, rect) {

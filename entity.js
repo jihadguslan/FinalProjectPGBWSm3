@@ -288,7 +288,7 @@ export class CargoTruck extends Entity {
         return this.deliveredTotal >= this.targetQuota;
     }
 
-    tryLoadPackage(pkg) {
+    tryLoadPackage(pkg, audioManager) {
         if (this.state !== "PARKED") {
             return { success: false, reason: "TRUK SEDANG JALAN!" };
         }
@@ -306,13 +306,14 @@ export class CargoTruck extends Entity {
         }
         if (this.currentLoad >= this.maxCapacity) {
             this.state = "DEPARTING";
+            audioManager.playSFX("CarDeliver", 0.5);
             return { success: true, reason: "TRUK PENUH! BERANGKAT..." };
         }
 
         return { success: true, reason: `+1 ${this.title.toUpperCase()}` };
     }
 
-    update() {
+    update(audioManager) {
         if (this.rejectShake > 0) this.rejectShake--;
 
         if (this.state === "DEPARTING") {
@@ -336,6 +337,7 @@ export class CargoTruck extends Entity {
             if (this.x <= this.baseX) {
                 this.x = this.baseX;
                 this.state = "PARKED";
+                audioManager.playSFX("CarDeliver", 0.5);
             }
         }
     }
