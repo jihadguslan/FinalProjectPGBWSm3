@@ -212,7 +212,7 @@ export class GameplayScene extends Scene {
 
                         if (this.trucks.every((t) => t.isCompleted)) {
                             this.gameState = "LEVEL_CLEAR";
-                            this.audioManager.playSFX("PopUpUpgrade", 0.5);
+                            this.audioManager.playSFX("Whoosh", 0.5);
                         }
                     } else {
                         this.addFloatingText(result.reason, this.player.centerX, this.player.y - 25, "#dc2626");
